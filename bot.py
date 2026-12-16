@@ -231,14 +231,17 @@ async def process_zip_background(bot: Bot, chat_id: int, file_id: str, orig_name
 
         gc.collect()
 
-        report = f"✅ Готово! Обработано листов: **{processed_sheets}**, вырезано стикеров: **{total_stickers}**.
-"
+        report_lines = [
+            f"✅ Готово! Обработано листов: **{processed_sheets}**, вырезано стикеров: **{total_stickers}**."
+        ]
         if fallback_sheets:
             sample = ", ".join(fallback_sheets[:5])
             extra = f" и еще {len(fallback_sheets) - 5}" if len(fallback_sheets) > 5 else ""
-            report += f"⚠️ На {len(fallback_sheets)} листах объекты соприкасались, применена сетка ({sample}{extra}).
-"
-        report += "📤 Отправляю архив..."
+            report_lines.append(
+                f"⚠️ На {len(fallback_sheets)} листах объекты соприкасались, применена сетка ({sample}{extra})."
+            )
+        report_lines.append("📤 Отправляю архив...")
+        report = chr(10).join(report_lines)
 
         await status_msg.edit_text(report, parse_mode="Markdown")
 
@@ -264,23 +267,17 @@ dp = Dispatcher()
 
 @dp.message(IsAllowedUser(), Command("start"))
 async def cmd_start(message: Message):
-    await message.answer(
-        "👋 **Бот для умной нарезки стикеров 512×512 готов.**
-
-"
-        "1️⃣ **Одиночный PNG:** отправь картинку как файл, затем напиши число предметов (например: `6`). Верну отдельными файлами.
-"
-        "2️⃣ **ZIP-архив:** отправь `.zip` и сразу следом напиши сетку, например:
-"
-        "• `3 на 2` (3 столбца, 2 строки = 6 объектов)
-"
-        "• `2 на 3` (2 столбца, 3 строки = 6 объектов)
-"
-        "• `3 на 3` (9 объектов)
-"
-        "Бот ищет реальные контуры объектов, поэтому сдвинутые со строгой сетки края **не обрежутся**.",
-        parse_mode="Markdown",
-    )
+    start_text = chr(10).join([
+        "👋 **Бот для умной нарезки стикеров 512×512 готов.**",
+        "",
+        "1️⃣ **Одиночный PNG:** отправь картинку как файл, затем напиши число предметов (например: `6`). Верну отдельными файлами.",
+        "2️⃣ **ZIP-архив:** отправь `.zip` и сразу следом напиши сетку, например:",
+        "• `3 на 2` (3 столбца, 2 строки = 6 объектов)",
+        "• `2 на 3` (2 столбца, 3 строки = 6 объектов)",
+        "• `3 на 3` (9 объектов)",
+        "Бот ищет реальные контуры объектов, поэтому сдвинутые со строгой сетки края **не обрежутся**."
+    ])
+    await message.answer(start_text, parse_mode="Markdown")
 
 
 @dp.message(IsAllowedUser(), F.document)
@@ -304,22 +301,22 @@ async def handle_document(message: Message):
             "file_id": doc.file_id,
             "file_name": file_name,
         }
-        await message.answer(
-            "📦 Архив принят. **Какая сетка на листах?**
-Напиши, например: `3 на 2`, `2 на 3` или `3 на 3`",
-            parse_mode="Markdown",
-        )
+        zip_prompt = chr(10).join([
+            "📦 Архив принят. **Какая сетка на листах?**",
+            "Напиши, например: `3 на 2`, `2 на 3` или `3 на 3`"
+        ])
+        await message.answer(zip_prompt, parse_mode="Markdown")
     else:
         await message.answer("⚠️ Отправь **PNG-файл** (без сжатия, как документ) или **ZIP-архив**.", parse_mode="Markdown")
 
 
 @dp.message(IsAllowedUser(), F.photo)
 async def handle_photo(message: Message):
-    await message.answer(
-        "⚠️ Фото сжато Telegram и потеряло прозрачный фон.
-Отправь PNG **как файл (документ)**.",
-        parse_mode="Markdown",
-    )
+    photo_warn = chr(10).join([
+        "⚠️ Фото сжато Telegram и потеряло прозрачный фон.",
+        "Отправь PNG **как файл (документ)**."
+    ])
+    await message.answer(photo_warn, parse_mode="Markdown")
 
 
 @dp.message(IsAllowedUser(), F.text)

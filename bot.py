@@ -231,10 +231,8 @@ async def process_zip_background(bot: Bot, chat_id: int, file_id: str, orig_name
 
         gc.collect()
 
-        report = (
-            f"✅ Готово! Обработано листов: **{processed_sheets}**, вырезано стикеров: **{total_stickers}**.
+        report = f"✅ Готово! Обработано листов: **{processed_sheets}**, вырезано стикеров: **{total_stickers}**.
 "
-        )
         if fallback_sheets:
             sample = ", ".join(fallback_sheets[:5])
             extra = f" и еще {len(fallback_sheets) - 5}" if len(fallback_sheets) > 5 else ""
